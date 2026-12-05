@@ -116,8 +116,8 @@ class BillingController extends Controller
             ];
         });
 
-        if (is_array($tier->allowed_egg_ids)) {
-            $allowed = array_map('intval', $tier->allowed_egg_ids);
+        if (!empty($tier->allowed_egg_ids)) {
+            $allowed = array_map('intval', (array) $tier->allowed_egg_ids);
             $eggs = $eggs->whereIn('id', $allowed)->values();
         }
 

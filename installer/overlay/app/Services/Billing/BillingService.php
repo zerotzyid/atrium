@@ -677,8 +677,8 @@ class BillingService
         // Egg restriction per tier (invoice tier).
         if ($invoice->tier_id) {
             $tier = BillingTier::find($invoice->tier_id);
-            if ($tier && is_array($tier->allowed_egg_ids)) {
-                $allowed = array_map('intval', $tier->allowed_egg_ids);
+            if ($tier && !empty($tier->allowed_egg_ids)) {
+                $allowed = array_map('intval', (array) $tier->allowed_egg_ids);
                 if (!in_array((int) $eggId, $allowed, true)) {
                     throw new DisplayException('Egg tidak diizinkan untuk tier ini.');
                 }

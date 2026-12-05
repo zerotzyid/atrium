@@ -87,8 +87,9 @@ class TierBillingService
         if (!$egg) {
             throw new DisplayException('Egg tidak valid.');
         }
-        if (is_array($tier->allowed_egg_ids)) {
-            $allowed = array_map('intval', $tier->allowed_egg_ids);
+        // Empty allowed_egg_ids = all eggs allowed.
+        if (!empty($tier->allowed_egg_ids)) {
+            $allowed = array_map('intval', (array) $tier->allowed_egg_ids);
             if (!in_array((int) $egg->id, $allowed, true)) {
                 throw new DisplayException('Egg tidak diizinkan untuk tier ini.');
             }

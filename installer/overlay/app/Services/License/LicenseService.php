@@ -121,6 +121,11 @@ class LicenseService
         // Online validation (hybrid).
         if ($server !== '') {
             $remote = $this->onlineCheck($server, $token, $this->currentDomain());
+            // Treat server-side misconfiguration/errors as "unreachable" so the
+            // offline grace path applies instead of locking the panel.
+            if ($remote !== null && in_array((string) ($remote['reason'] ?? ''), ['unconfigured', 'server_error'], true)) {
+                $remote = null;
+            }
             if ($remote !== null) {
                 if (!empty($remote['valid'])) {
                     $this->writeCache([
@@ -154,7 +159,12 @@ class LicenseService
                 return $this->result = ['valid' => true, 'reason' => 'offline_grace', 'payload' => $data];
             }
 
-            return $this->result = ['valid' => false, 'reason' => 'offline', 'payload' => $data];
+            // No usable cache (e.g. first run while the server is down). The
+            // token signature/expiry/domain already passed locally, so seed the
+            // grace cache now instead of locking the panel out unexpectedly.
+            $this->writeCache(['valid' => true, 'checked_at' => time(), 'exp' => $exp]);
+
+            return $this->result = ['valid' => true, 'reason' => 'offline_grace', 'payload' => $data];
         }
 
         return $this->result = ['valid' => true, 'reason' => 'ok', 'payload' => $data];
@@ -269,26 +279,41 @@ class LicenseService
 
     protected function onlineCheck(string $server, string $token, string $domain, bool $activate = false): ?array
     {
-        try {
-            $path = $activate ? '/api/license/activate' : '/api/license/validate';
-            $response = Http::timeout(5)
-                ->acceptJson()
-                ->post(rtrim($server, '/') . $path, [
-                    'token' => $token,
-                    'domain' => $domain,
-                ]);
+        $path = $activate ? '/api/license/activate' : '/api/license/validate';
+        $url = rtrim($server, '/') . $path;
 
-            if ($response->successful()) {
-                $json = $response->json();
-                if (is_array($json)) {
-                    return $json;
+        // Two attempts to survive cold starts / transient network blips.
+        for ($attempt = 0; $attempt < 2; $attempt++) {
+            try {
+                $response = Http::timeout(8)
+                    ->acceptJson()
+                    ->post($url, [
+                        'token' => $token,
+                        'domain' => $domain,
+                    ]);
+
+                if ($response->successful()) {
+                    $json = $response->json();
+                    if (is_array($json)) {
+                        return $json;
+                    }
+                }
+
+                // 5xx / 404 => treat as unreachable so grace applies.
+                if ($response->status() >= 500 || $response->status() === 404) {
+                    return null;
+                }
+
+                return ['valid' => false, 'reason' => 'server_' . $response->status()];
+            } catch (\Throwable $e) {
+                // Retry once, then treat as unreachable.
+                if ($attempt === 1) {
+                    return null;
                 }
             }
-
-            return ['valid' => false, 'reason' => 'server_' . $response->status()];
-        } catch (\Throwable $e) {
-            return null;
         }
+
+        return null;
     }
 
     protected function readCache(): ?array

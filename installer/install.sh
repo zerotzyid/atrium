@@ -71,6 +71,13 @@ fi
 
 log "Copying overlay files..."
 if [ -d "$PANEL_DIR/installer/overlay" ]; then
+  for m in \
+    2026_12_04_091225_create_billing_packages_table.php \
+    2026_12_04_091229_create_billing_invoices_table.php \
+    2026_12_04_091230_create_billing_subscriptions_table.php; do
+    [ -f "$PANEL_DIR/installer/overlay/database/migrations/$m" ] \
+      || warn "overlay missing $m — re-download the installer (old bundle)."
+  done
   (cd "$PANEL_DIR/installer/overlay" && find . -type f -print0) | while IFS= read -r -d '' f; do
     rel="${f#./}"
     mkdir -p "$PANEL_DIR/$(dirname "$rel")"
@@ -81,7 +88,20 @@ else
 fi
 
 log "Running migrations..."
-(cd "$PANEL_DIR" && php artisan migrate --force)
+if ! (cd "$PANEL_DIR" && php artisan migrate --force); then
+  warn "Migration failed. Checking for stale theme migration records..."
+  (cd "$PANEL_DIR" && php artisan tinker --execute="
+    Illuminate\Support\Facades\DB::table('migrations')->whereIn('migration', [
+      '2026_12_04_091225_create_billing_packages_table',
+      '2026_12_04_091226_create_billing_promo_codes_table',
+      '2026_12_04_091229_create_billing_invoices_table',
+      '2026_12_04_091230_create_billing_subscriptions_table',
+      '2026_12_04_091230_create_billing_transactions_table',
+    ])->delete();
+  " >/dev/null 2>&1 || true)
+  log "Re-running migrations after cleanup..."
+  (cd "$PANEL_DIR" && php artisan migrate --force)
+fi
 
 if [ "$SKIP_BUILD" = "0" ] && [ "$HAVE_YARN" = "1" ]; then
   log "Installing frontend deps..."

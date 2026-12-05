@@ -1,0 +1,90 @@
+.button {
+    @apply inline-flex items-center justify-center gap-1.5;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 1.25rem;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    transition: all 0.15s ease;
+
+    &:hover:not(:disabled) {
+        border-color: var(--text-muted);
+    }
+
+    &:disabled {
+        @apply cursor-not-allowed;
+        opacity: 0.55;
+    }
+
+    /* Sizing Controls */
+    &.small {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    &.large {
+        padding: 10px 18px;
+    }
+
+    &.square {
+        @apply p-0 w-10 h-10;
+    }
+
+    &.square.small {
+        @apply w-8 h-8;
+    }
+}
+
+/* Base button variant: accent filled (reference .btn.pri). */
+.primary {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: var(--accent);
+
+    &:hover:not(:disabled) {
+        opacity: 0.88;
+        border-color: var(--accent);
+    }
+
+    &:disabled {
+        background: var(--accent);
+        color: var(--accent-contrast);
+    }
+
+    /* Transparent outline variant (reference .btn). */
+    &.secondary {
+        background: var(--surface-2);
+        color: var(--text);
+        border-color: var(--border);
+
+        &:hover:not(:disabled) {
+            border-color: var(--text-muted);
+            opacity: 1;
+        }
+    }
+}
+
+/* Button.Text: neutral default button (reference .btn). */
+.text {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--border);
+
+    &:hover:not(:disabled) {
+        border-color: var(--text-muted);
+    }
+}
+
+/* Destructive action: default button with danger text (reference). */
+.danger {
+    background: var(--surface-2);
+    color: var(--danger);
+    border-color: var(--border);
+
+    &:hover:not(:disabled) {
+        border-color: var(--danger);
+    }
+}

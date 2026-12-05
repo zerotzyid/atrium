@@ -8,6 +8,9 @@ Route::get('/', [Admin\BaseController::class, 'index'])->name('admin.index');
 
 Route::get('/about', [Admin\AboutController::class, 'index'])->name('admin.about');
 
+Route::get('/seo', [Admin\SeoController::class, 'index'])->name('admin.seo');
+Route::post('/seo', [Admin\SeoController::class, 'update'])->name('admin.seo.update');
+
 /*
 |--------------------------------------------------------------------------
 | Location Controller Routes

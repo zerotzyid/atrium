@@ -32,5 +32,9 @@ Route::post('/lisensi', [Base\LicenseController::class, 'activate'])->name('lice
 
 // Billing pages are handled by the React SPA. Webhook stays server-side.
 
+// Public SEO endpoints (indexable).
+Route::get('/sitemap.xml', [Base\SitemapController::class, 'index'])->name('sitemap');
+Route::get('/robots.txt', [Base\RobotsController::class, 'index'])->name('robots');
+
 Route::get('/{react}', [Base\IndexController::class, 'index'])
     ->where('react', '^(?!(\/)?(api|auth|admin|daemon)).+');

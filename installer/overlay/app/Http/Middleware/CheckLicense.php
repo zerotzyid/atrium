@@ -19,6 +19,8 @@ class CheckLicense
         'locales/locale.json',
         'assets',
         'favicons',
+        'robots.txt',
+        'sitemap.xml',
     ];
 
     public function __construct(private LicenseService $license)

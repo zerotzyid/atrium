@@ -5,6 +5,7 @@
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <title>{{ config('app.name', 'Pterodactyl') }} - @yield('title')</title>
         <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport">
+        <meta name="robots" content="noindex, nofollow">
         <meta name="_token" content="{{ csrf_token() }}">
 
         <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png">
@@ -70,6 +71,7 @@
                     <a href="{{ route('admin.about') }}" class="{{ Route::currentRouteName() === 'admin.about' ? 'on' : '' }}"><i class="fa fa-info-circle"></i><span>About</span></a>
                     <a href="{{ route('admin.settings') }}" class="{{ starts_with(Route::currentRouteName(), 'admin.settings') ? 'on' : '' }}"><i class="fa fa-wrench"></i><span>Settings</span></a>
                     <a href="{{ route('admin.theme') }}" class="{{ starts_with(Route::currentRouteName(), 'admin.theme') ? 'on' : '' }}"><i class="fa fa-paint-brush"></i><span>Theme &amp; License</span></a>
+                    <a href="{{ route('admin.seo') }}" class="{{ starts_with(Route::currentRouteName(), 'admin.seo') ? 'on' : '' }}"><i class="fa fa-search"></i><span>SEO</span></a>
                     <a href="{{ route('admin.billing') }}" class="{{ starts_with(Route::currentRouteName(), 'admin.billing') ? 'on' : '' }}"><i class="fa fa-credit-card"></i><span>Billing</span></a>
                     <a href="{{ route('admin.plugin') }}" class="{{ starts_with(Route::currentRouteName(), 'admin.plugin') ? 'on' : '' }}"><i class="fa fa-puzzle-piece"></i><span>Plugin</span></a>
                     <a href="{{ route('admin.credits') }}" class="{{ starts_with(Route::currentRouteName(), 'admin.credits') ? 'on' : '' }}"><i class="fa fa-info-circle"></i><span>Credits</span></a>

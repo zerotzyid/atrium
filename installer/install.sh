@@ -22,6 +22,27 @@ for arg in "$@"; do
   esac
 done
 
+write_robots_txt() {
+  local ROBOTS="$PANEL_DIR/public/robots.txt"
+  local APP_URL
+  APP_URL="$(cd "$PANEL_DIR" && php artisan tinker --execute="echo rtrim((string) config('app.url'), '/');" 2>/dev/null | tail -1)"
+  [ -n "$APP_URL" ] || APP_URL="http://localhost"
+  cat > "$ROBOTS" <<EOF
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /server
+Disallow: /account
+Disallow: /auth
+Disallow: /api
+Disallow: /daemon
+Disallow: /lisensi
+
+Sitemap: ${APP_URL}/sitemap.xml
+EOF
+  log "Wrote robots.txt (sitemap: ${APP_URL}/sitemap.xml)"
+}
+
 do_install() {
   require_cmd php
   require_cmd tar
@@ -139,6 +160,8 @@ do_install() {
 
   log "Clearing caches..."
   (cd "$PANEL_DIR" && php artisan view:clear && php artisan config:clear && php artisan route:clear && php artisan optimize:clear)
+
+  write_robots_txt
 
   log "Install complete. Backup: ${BACKUP:-none}"
   maintenance_off

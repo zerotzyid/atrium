@@ -257,3 +257,9 @@ storage/app/plugins/oauth-github/plugin.php
 storage/app/plugins/oauth-google/plugin.json
 storage/app/plugins/oauth-google/plugin.php
 tests/plugins/verify.php
+config/seo.php
+app/Services/Seo/SeoService.php
+app/Http/Controllers/Admin/SeoController.php
+app/Http/Controllers/Base/SitemapController.php
+app/Http/Controllers/Base/RobotsController.php
+resources/views/admin/seo/index.blade.php

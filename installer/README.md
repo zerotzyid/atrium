@@ -25,10 +25,22 @@ cd /var/www/pterodactyl
 cp /path/ke/pterodactyl-atrium-theme.zip ./installer/
 unzip -o installer/pterodactyl-atrium-theme.zip -d installer/
 
-# 2. Jalankan installer
+# 2. Jalankan installer (menu interaktif)
 cd installer
 chmod +x *.sh
 ./install.sh
+```
+
+`install.sh` menampilkan menu:
+- `[1] Install` — pasang tema (backup + copy + migrate + build).
+- `[2] Reinstall` — pasang ulang tema.
+- `[3] Uninstall` — kembalikan panel ke original (restore backup terakhir).
+- `[0] Keluar`.
+
+Non-interaktif:
+```bash
+./install.sh --install      # atau --reinstall / --uninstall
+./install.sh --install --no-backup --skip-build
 ```
 
 Installer akan:

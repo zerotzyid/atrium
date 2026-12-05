@@ -10,11 +10,17 @@ tiket, affiliate/reseller, lisensi, auto-order, plugin `.zx`, contoh plugin OAut
 bash <(curl -s https://raw.githubusercontent.com/zerotzyid/atrium/main/install.sh)
 ```
 
-Installer akan:
-1. Mengunduh `installer/pterodactyl-atrium-theme.zip`.
-2. Mengekstrak ke `/var/www/pterodactyl/installer/`.
-3. Backup file tema + database.
-4. Menyalin overlay, `php artisan migrate --force`, build frontend, clear cache.
+Installer akan menampilkan menu:
+- `[1] Install` — pasang tema.
+- `[2] Reinstall` — pasang ulang.
+- `[3] Uninstall` — kembalikan panel ke original (restore backup).
+
+Non-interaktif:
+```bash
+bash <(curl -s https://raw.githubusercontent.com/zerotzyid/atrium/main/install.sh) --install
+bash <(curl -s https://raw.githubusercontent.com/zerotzyid/atrium/main/install.sh) --reinstall
+bash <(curl -s https://raw.githubusercontent.com/zerotzyid/atrium/main/install.sh) --uninstall
+```
 
 Opsi environment:
 

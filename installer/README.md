@@ -13,7 +13,7 @@ lisensi, auto-order, tier/plan, plugin `.zx`, OAuth contoh, halaman Credits).
 - `overlay-manifest.txt` : daftar file overlay
 
 ## Prasyarat (VPS baru)
-- Pterodactyl 1.15.3 sudah terpasang dan berjalan (`php artisan` OK).
+- Pterodactyl 1.15.3 atau 12.64.0 sudah terpasang dan berjalan (`php artisan` OK).
 - PHP 8.2/8.3, MySQL/MariaDB, web server (Nginx/Apache) + Wings.
 - Node.js >= 22 dan `yarn` (opsional; tanpa yarn UI tidak di-build).
 - `zip`/`tar` (hanya untuk build ulang paket).

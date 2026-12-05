@@ -1,4 +1,4 @@
-# Atrium Theme — Pterodactyl 1.15.3
+# Atrium Theme — Pterodactyl 1.15.3 / 12.64.0
 
 Tema komersial Atrium untuk Pterodactyl: billing IDR (Pixpayz/QRIS), tier & plan,
 tiket, affiliate/reseller, lisensi, auto-order, plugin `.zx`, contoh plugin OAuth
@@ -43,7 +43,7 @@ cd installer && chmod +x *.sh && ./install.sh
 ```
 
 ## Prasyarat
-- Pterodactyl 1.15.3, PHP 8.2/8.3, MySQL/MariaDB, Nginx/Apache + Wings.
+- Pterodactyl 1.15.3 atau 12.64.0, PHP 8.2/8.3, MySQL/MariaDB, Nginx/Apache + Wings.
 - Node.js >= 22 + `yarn` (opsional untuk build UI).
 
 ## Setelah instalasi

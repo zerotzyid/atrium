@@ -4,7 +4,7 @@ set -euo pipefail
 PANEL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKUP_DIR="$PANEL_DIR/storage/backups/theme-installer"
 MANIFEST="$PANEL_DIR/installer/overlay-manifest.txt"
-PANEL_VERSION_EXPECTED="1.15.3"
+PANEL_VERSION_SUPPORTED=("1.15.3" "12.64.0")
 
 log() { echo "[theme-installer] $*"; }
 warn() { echo "[theme-installer][WARN] $*" >&2; }
@@ -19,13 +19,16 @@ panel_version() {
 }
 
 check_panel_version() {
-  local v
+  local v ok
   v="$(panel_version)"
   [ -n "$v" ] || fail "Could not detect panel version."
-  if [ "$v" != "$PANEL_VERSION_EXPECTED" ]; then
-    fail "Panel version $v is not supported. Expected $PANEL_VERSION_EXPECTED. Use reapply after supported update."
-  fi
-  log "Panel version $v OK."
+  for ok in "${PANEL_VERSION_SUPPORTED[@]}"; do
+    if [ "$v" = "$ok" ]; then
+      log "Panel version $v OK."
+      return 0
+    fi
+  done
+  fail "Panel version $v is not supported. Supported: ${PANEL_VERSION_SUPPORTED[*]}. Use reapply after supported update."
 }
 
 ensure_backup_dir() {

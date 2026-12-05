@@ -7,7 +7,7 @@ lisensi, auto-order, tier/plan, plugin `.zx`, OAuth contoh, halaman Credits).
 - `install.sh`      : pasang tema (backup -> copy overlay -> migrate -> build -> clear cache)
 - `reapply.sh`      : pasang ulang setelah update panel
 - `restore.sh`      : pulihkan dari backup terakhir
-- `uninstall.sh`    : uninstall (restore backup)
+- `uninstall.sh`    : uninstall (restore backup / drop data tema)
 - `status.sh`       : info versi panel & jumlah backup
 - `overlay/`        : seluruh file tema yang menimpa panel
 - `overlay-manifest.txt` : daftar file overlay
@@ -58,5 +58,8 @@ Installer akan:
 
 ## Catatan
 - Installer menimpa file panel; backup otomatis dibuat.
-- `uninstall.sh` mengembalikan backup terakhir.
+- `uninstall.sh` menampilkan pilihan:
+  - `[1] Restore` — kembalikan panel ke original (file + DB dari backup).
+  - `[2] Drop data` — hapus seluruh tabel/data tema (panel tetap berjalan, tema hilang).
+  - Non-interaktif: `./uninstall.sh --restore` atau `./uninstall.sh --drop-data`.
 - Bila panel di-update, jalankan `reapply.sh` (versi didukung: 1.15.3).

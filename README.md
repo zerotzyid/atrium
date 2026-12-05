@@ -59,5 +59,13 @@ cd installer && chmod +x *.sh && ./install.sh
 - Admin > Billing > Tier: kelola tier/plan (seed Basic/Pro/Business otomatis).
 - Admin > Theme & License: atur lisensi bila dipakai.
 
+## Uninstall
+```bash
+bash <(curl -s https://raw.githubusercontent.com/zerotzyid/atrium/main/install.sh) --uninstall
+```
+Menu uninstall:
+- `[1] Restore` — panel kembali original (file + DB dari backup).
+- `[2] Drop data` — hapus tabel/data tema.
+
 ## Lisensi
 © 2015-2026 Pterodactyl® · © 2026 Atrium · Zerotzy

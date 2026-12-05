@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
+        if (Schema::hasTable('billing_packages')) { return; }
         Schema::create('billing_packages', function (Blueprint $table) {
             $table->id();
             $table->string('name');

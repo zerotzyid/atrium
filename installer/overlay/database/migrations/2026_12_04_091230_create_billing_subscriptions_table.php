@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
+        if (Schema::hasTable('billing_subscriptions')) { return; }
         Schema::create('billing_subscriptions', function (Blueprint $table) {
             $table->id();
             $table->unsignedInteger('user_id');

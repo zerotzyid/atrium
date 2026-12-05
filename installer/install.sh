@@ -102,11 +102,21 @@ do_install() {
       '2026_12_04_000001_create_licenses_table' => 'licenses',
       '2026_12_04_000002_create_license_checks_table' => 'license_checks',
       '2026_12_04_000003_create_theme_settings_table' => 'theme_settings',
+      '2026_12_04_091225_create_user_balances_table' => 'user_balances',
       '2026_12_04_091225_create_billing_packages_table' => 'billing_packages',
       '2026_12_04_091226_create_billing_promo_codes_table' => 'billing_promo_codes',
       '2026_12_04_091229_create_billing_invoices_table' => 'billing_invoices',
       '2026_12_04_091230_create_billing_subscriptions_table' => 'billing_subscriptions',
       '2026_12_04_091230_create_billing_transactions_table' => 'billing_transactions',
+      '2026_12_04_110000_create_tickets_table' => 'tickets',
+      '2026_12_04_110100_create_affiliate_tables' => 'affiliate_referrals',
+      '2026_12_05_160000_create_billing_balance_adjustments_table' => 'billing_balance_adjustments',
+      '2026_12_05_161000_create_plugins_table' => 'plugins',
+      '2026_12_05_162000_create_telegram_subscriptions_table' => 'telegram_subscriptions',
+      '2026_12_05_163000_create_resellers_table' => 'resellers',
+      '2026_12_05_170000_create_billing_tiers_table' => 'billing_tiers',
+      '2026_12_05_170100_create_billing_plans_table' => 'billing_plans',
+      '2026_12_05_170400_create_billing_tier_audits_table' => 'billing_tier_audits',
     ];
     foreach (\$map as \$m => \$t) {
       if (!Illuminate\Support\Facades\Schema::hasTable(\$t)) {

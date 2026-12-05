@@ -7,6 +7,10 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
+        if (Schema::hasTable('user_balances')) {
+            return;
+        }
+
         Schema::create('user_balances', function (Blueprint $table) {
             $table->unsignedInteger('user_id')->primary();
             $table->unsignedBigInteger('balance')->default(0); // IDR

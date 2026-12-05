@@ -9,14 +9,11 @@ use Pterodactyl\Services\License\LicenseService;
 class CheckLicense
 {
     /**
-     * Paths that must always remain reachable (landing, auth, public API, webhook, assets).
+     * Paths that must always remain reachable while the panel is locked.
+     * Only the license page, public license status, and static assets.
      */
     protected array $publicPrefixes = [
-        '',
-        'auth',
         'lisensi',
-        'tos',
-        'policy',
         'api/public',
         'api/client/billing/webhook',
         'locales/locale.json',

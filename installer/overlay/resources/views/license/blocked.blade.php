@@ -20,8 +20,9 @@
 <body>
     <div class="card">
         <h1><span class="dot"></span>Lisensi tidak valid atau kedaluwarsa</h1>
-        <p>Akses ke panel dibatasi karena lisensi tidak aktif. Hubungi administrator untuk memperbarui token lisensi.</p>
+        <p>Akses ke panel dibatasi karena lisensi tidak aktif. Masukkan token lisensi untuk membuka panel.</p>
         <div class="reason">Kode alasan: <code>{{ $reason }}</code></div>
+        <p style="margin-top:14px"><a href="/lisensi" style="color:var(--tx)">Buka halaman lisensi &rarr;</a></p>
     </div>
 </body>
 </html>

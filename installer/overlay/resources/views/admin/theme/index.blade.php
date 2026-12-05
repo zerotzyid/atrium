@@ -143,29 +143,53 @@
         <div class="box">
             <div class="box-header with-border"><h3 class="box-title">Lisensi</h3></div>
             <div class="box-body">
+                @php
+                    $ls = $licenseStatus ?? [];
+                    $statusValid = !empty($ls['valid']);
+                    $statusColor = $statusValid ? 'var(--success,#4ade80)' : 'var(--danger,#f87171)';
+                    $statusLabel = $statusValid ? 'Aktif' : 'Tidak valid';
+                    if (!empty($ls['expired'])) { $statusLabel = 'Kedaluwarsa'; }
+                    if (empty($ls['has_key'])) { $statusLabel = 'Belum diaktifkan'; $statusColor = 'var(--text-muted,#8b8b96)'; }
+                @endphp
                 <div style="display:flex;justify-content:space-between;margin-bottom:8px">
                     <span style="color:var(--text-muted,#8b8b96)">Status</span>
-                    @if($isLicensed)
-                        <span class="chip" style="color:var(--success,#4ade80)">Aktif</span>
-                    @else
-                        <span class="chip" style="color:var(--danger,#f87171)">Tidak aktif</span>
-                    @endif
+                    <span class="chip" style="color:{{ $statusColor }}">{{ $statusLabel }}</span>
                 </div>
-                @if($license)
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+                    <span style="color:var(--text-muted,#8b8b96)">Mode</span>
+                    <span class="mono">{{ strtoupper($ls['mode'] ?? 'offline') }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+                    <span style="color:var(--text-muted,#8b8b96)">Domain terikat</span>
+                    <span class="mono">{{ $ls['domain'] ?? $license->domain ?? '-' }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+                    <span style="color:var(--text-muted,#8b8b96)">Kedaluwarsa</span>
+                    <span class="mono">{{ $ls['expires_at_human'] ?? 'Tanpa batas' }}</span>
+                </div>
+                @if(($ls['days_left'] ?? null) !== null && ($ls['days_left'] ?? 0) >= 0)
                     <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-                        <span style="color:var(--text-muted,#8b8b96)">Domain terikat</span>
-                        <span class="mono">{{ $license->domain ?? '-' }}</span>
+                        <span style="color:var(--text-muted,#8b8b96)">Sisa masa berlaku</span>
+                        <span class="mono" style="color:{{ (($ls['days_left'] ?? 0) <= 7) ? 'var(--danger,#f87171)' : 'inherit' }}">{{ $ls['days_left'] }} hari</span>
                     </div>
+                @endif
+                @if(!empty($ls['last_check']))
                     <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-                        <span style="color:var(--text-muted,#8b8b96)">Masa berlaku</span>
-                        <span class="mono">{{ optional($license->expires_at)->toDateTimeString() ?? 'N/A' }}</span>
+                        <span style="color:var(--text-muted,#8b8b96)">Cek daring</span>
+                        <span class="mono">{{ date('Y-m-d H:i', $ls['last_check']) }}</span>
+                    </div>
+                @endif
+                @if($ls['reason'] ?? null)
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+                        <span style="color:var(--text-muted,#8b8b96)">Alasan</span>
+                        <span class="mono">{{ $ls['reason'] }}</span>
                     </div>
                 @endif
                 <form action="{{ route('admin.theme.license.register') }}" method="POST" style="margin-top:12px">
                     @csrf
                     <div class="form-group">
                         <label>Token lisensi</label>
-                        <input type="text" name="key" class="form-control mono" value="" placeholder="{{ $masked !== '' ? $masked : 'Tempel token lisensi' }}" autocomplete="off" required>
+                        <input type="text" name="key" class="form-control mono" value="" placeholder="{{ ($ls['masked'] ?? '') !== '' ? ($ls['masked'] . ' (ganti)') : 'Tempel token lisensi' }}" autocomplete="off" required>
                         <p style="font-size:12px;color:var(--text-muted,#8b8b96);margin:4px 0 0">Token disimpan sebagian (masked); tidak ditampilkan utuh kembali.</p>
                     </div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -173,7 +197,7 @@
                         <button type="submit" formaction="{{ route('admin.theme.license.validate') }}" class="btn btn-default">Periksa status</button>
                     </div>
                 </form>
-                <p style="font-size:12px;color:var(--text-muted,#8b8b96);margin:10px 0 0">Mode: offline (PLN-token style), tanpa server.</p>
+                <p style="font-size:12px;color:var(--text-muted,#8b8b96);margin:10px 0 0">Grace offline: {{ $ls['grace_days'] ?? 7 }} hari. Masa berlaku dari token (exp) ditegakkan otomatis.</p>
             </div>
         </div>
     </div>

@@ -3,16 +3,19 @@
 namespace Pterodactyl\Http\Controllers\Admin;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Pterodactyl\Http\Controllers\Controller;
 use Pterodactyl\Services\Theme\ThemeTokenService;
 use Pterodactyl\Services\Licensing\LicenseService;
+use Pterodactyl\Services\License\LicenseService as HybridLicenseService;
 
 class ThemeController extends Controller
 {
     public function __construct(
         private ThemeTokenService $tokens,
         private LicenseService $license,
+        private HybridLicenseService $hybridLicense,
         private \Pterodactyl\Services\Telegram\TelegramService $telegram,
     ) {
     }
@@ -22,6 +25,7 @@ class ThemeController extends Controller
         return view('admin.theme.index', [
             'license' => $this->license->current(),
             'isLicensed' => $this->license->isLicensed(),
+            'licenseStatus' => $this->hybridLicense->status(),
             'tokens' => $this->tokens->tokens('dark'),
             'lightTokens' => $this->tokens->tokens('light'),
             'brandName' => $this->tokens->brandName(),
@@ -45,20 +49,65 @@ class ThemeController extends Controller
     public function registerLicense(Request $request)
     {
         $data = $request->validate([
-            'key' => 'required|string|max:191',
+            'key' => 'required|string|max:8000',
         ]);
 
-        $license = $this->license->register($data['key']);
-        $this->license->validate($license);
+        $key = trim((string) $data['key']);
+        $domain = $this->hybridLicense->currentDomain();
 
-        return redirect()->route('admin.theme')->with('success', 'License registered.');
+        // Online activation (hybrid). Reject only when the server explicitly says invalid.
+        $activation = $this->hybridLicense->activate($key, $domain);
+        if (!$activation['valid'] && $activation['reason'] !== 'offline') {
+            return redirect()->route('admin.theme')->with('error', 'Aktivasi online gagal (' . $activation['reason'] . ').');
+        }
+
+        // Persist the token that the license gate reads (settings::license:key).
+        DB::table('settings')->updateOrInsert(
+            ['key' => 'settings::license:key'],
+            ['value' => $key]
+        );
+
+        // Audit perubahan lisensi (append ringkas).
+        try {
+            $audit = DB::table('settings')->where('key', 'license:audit')->value('value');
+            $rows = is_string($audit) && $audit !== '' ? (json_decode($audit, true) ?: []) : [];
+            $rows[] = [
+                'at' => now()->toIso8601String(),
+                'domain' => $domain,
+                'action' => 'activate',
+                'reason' => $activation['reason'],
+            ];
+            DB::table('settings')->updateOrInsert(
+                ['key' => 'license:audit'],
+                ['value' => json_encode(array_slice($rows, -50))]
+            );
+        } catch (\Throwable $e) {
+            // non-fatal
+        }
+
+        // Keep the admin-facing license record in sync.
+        try {
+            $this->license->register($key);
+        } catch (\Throwable $e) {
+            // non-fatal
+        }
+
+        return redirect()->route('admin.theme')->with('success', 'Lisensi diaktifkan (mode ' . strtoupper($this->hybridLicense->status()['mode']) . ').');
     }
 
     public function validateLicense()
     {
-        $this->license->validate();
+        $key = (string) ($this->hybridLicense->key() ?? '');
+        if ($key !== '') {
+            $this->hybridLicense->activate($key, $this->hybridLicense->currentDomain());
+        }
+        $status = $this->hybridLicense->status();
 
-        return redirect()->route('admin.theme')->with('success', 'License validated.');
+        $message = $status['valid']
+            ? 'Lisensi valid (' . strtoupper($status['mode']) . ').'
+            : 'Lisensi tidak valid: ' . $status['reason'];
+
+        return redirect()->route('admin.theme')->with($status['valid'] ? 'success' : 'error', $message);
     }
 
     public function updateBranding(Request $request)

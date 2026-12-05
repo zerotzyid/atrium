@@ -14,9 +14,10 @@ return [
     // Bind the token to the panel domain/hostname (APP_URL). Recommended.
     'bind_domain' => env('LICENSE_BIND_DOMAIN', true),
 
-    // Online license server (hybrid). Empty = offline HMAC only.
-    // Example: https://license.example.com
-    'server' => env('LICENSE_SERVER_URL', ''),
+    // Online license server (hybrid). Baked-in default so the panel works with
+    // zero configuration — the buyer only pastes a token at /lisensi.
+    // Override with LICENSE_SERVER_URL only if you self-host the server.
+    'server' => env('LICENSE_SERVER_URL', 'https://lisensi-server.vercel.app'),
 
     // Offline grace (days) when the server cannot be reached.
     'grace_days' => env('LICENSE_GRACE_DAYS', 7),

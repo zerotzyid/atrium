@@ -19,13 +19,14 @@ class LicenseController extends Controller
     {
         $svc = new LicenseService();
         $result = $svc->validate();
-        $hasKey = (string) ($svc->key() ?? '') !== '';
+        $status = $svc->status();
 
         return view('license.page', [
-            'reason' => $hasKey ? $result['reason'] : 'missing',
+            'reason' => $status['has_key'] ? $result['reason'] : 'missing',
             'enabled' => (bool) config('license.enabled'),
             'domain' => $svc->currentDomain(),
             'server' => (bool) config('license.server'),
+            'status' => $status,
         ]);
     }
 

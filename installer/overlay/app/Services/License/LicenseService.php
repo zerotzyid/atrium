@@ -109,10 +109,11 @@ class LicenseService
             return $this->result = ['valid' => false, 'reason' => 'subject', 'payload' => $data];
         }
 
-        // Domain binding.
+        // Domain binding. Only enforced when the token is actually locked to a
+        // subject (sub). Tokens generated without a subject are unbound.
         if (config('license.bind_domain')) {
             $domain = $this->currentDomain();
-            if ($domain !== '' && (empty($data['sub']) || strtolower((string) $data['sub']) !== $domain)) {
+            if ($domain !== '' && !empty($data['sub']) && strtolower((string) $data['sub']) !== $domain) {
                 return $this->result = ['valid' => false, 'reason' => 'domain', 'payload' => $data];
             }
         }
@@ -131,7 +132,19 @@ class LicenseService
                     return $this->result = ['valid' => true, 'reason' => 'ok', 'payload' => $data];
                 }
 
-                return $this->result = ['valid' => false, 'reason' => (string) ($remote['reason'] ?? 'server'), 'payload' => $data];
+                $reason = (string) ($remote['reason'] ?? 'server');
+                // Tolerate an older server that still rejects unbound tokens.
+                if ($reason === 'domain' && empty($data['sub'])) {
+                    $this->writeCache([
+                        'valid' => true,
+                        'checked_at' => time(),
+                        'exp' => $exp,
+                    ]);
+
+                    return $this->result = ['valid' => true, 'reason' => 'ok', 'payload' => $data];
+                }
+
+                return $this->result = ['valid' => false, 'reason' => $reason, 'payload' => $data];
             }
 
             // Server unreachable — fall back to cached result within grace.
@@ -153,6 +166,73 @@ class LicenseService
     }
 
     /**
+     * Full license status for admin/UI display (never exposes the raw token).
+     *
+     * @return array{
+     *   enabled: bool, valid: bool, reason: string, has_key: bool, masked: string,
+     *   domain: string, subject: ?string, server: string, expires_at: ?int,
+     *   expires_at_human: ?string, expired: bool, days_left: ?int,
+     *   last_check: ?int, grace_days: int, mode: string
+     * }
+     */
+    public function status(): array
+    {
+        $result = $this->validate();
+        $token = preg_replace('/\s+/', '', (string) ($this->key() ?? ''));
+
+        // Resolve payload (validate may short-circuit before decoding, e.g. disabled/missing).
+        $data = $result['payload'] ?? null;
+        if (!is_array($data) && $token !== '') {
+            $parts = explode('.', $token);
+            if (count($parts) === 2) {
+                $decoded = json_decode($this->b64urlDecode($parts[0]), true);
+                if (is_array($decoded)) {
+                    $data = $decoded;
+                }
+            }
+        }
+
+        $exp = is_array($data) ? (int) ($data['exp'] ?? 0) : 0;
+        $cache = $this->readCache();
+        $server = trim((string) (config('license.server') ?: ''));
+
+        return [
+            'enabled' => (bool) config('license.enabled'),
+            'valid' => (bool) $result['valid'],
+            'reason' => (string) $result['reason'],
+            'has_key' => $token !== '',
+            'masked' => $this->maskToken($token),
+            'domain' => $this->currentDomain(),
+            'subject' => is_array($data) && isset($data['sub']) ? (string) $data['sub'] : null,
+            'server' => $server,
+            'expires_at' => $exp > 0 ? $exp : null,
+            'expires_at_human' => $exp > 0 ? date('Y-m-d H:i', $exp) : null,
+            'expired' => $exp > 0 && $exp < time(),
+            'days_left' => $exp > 0 ? (int) ceil(($exp - time()) / 86400) : null,
+            'last_check' => isset($cache['checked_at']) ? (int) $cache['checked_at'] : null,
+            'grace_days' => (int) config('license.grace_days', 7),
+            'mode' => $server !== '' ? 'online' : 'offline',
+        ];
+    }
+
+    /**
+     * Mask a token for display (keep first/last 4 chars only).
+     */
+    public function maskToken(?string $token): string
+    {
+        $token = (string) $token;
+        if ($token === '') {
+            return '';
+        }
+
+        $len = strlen($token);
+
+        return $len <= 8
+            ? str_repeat('•', $len)
+            : substr($token, 0, 4) . str_repeat('•', max(4, $len - 8)) . substr($token, -4);
+    }
+
+    /**
      * Validate + activate online (used by the activation page).
      *
      * @return array{valid: bool, reason: string}
@@ -166,7 +246,19 @@ class LicenseService
 
         $remote = $this->onlineCheck($server, $token, $domain ?: $this->currentDomain(), true);
         if ($remote === null) {
-            return ['valid' => false, 'reason' => 'offline'];
+            // Server unreachable — trust the locally verified signature and seed
+            // the offline cache so the grace window applies from now.
+            $exp = 0;
+            $parts = explode('.', $token);
+            if (count($parts) === 2) {
+                $decoded = json_decode($this->b64urlDecode($parts[0]), true);
+                if (is_array($decoded)) {
+                    $exp = (int) ($decoded['exp'] ?? 0);
+                }
+            }
+            $this->writeCache(['valid' => true, 'checked_at' => time(), 'exp' => $exp]);
+
+            return ['valid' => true, 'reason' => 'offline'];
         }
 
         return [

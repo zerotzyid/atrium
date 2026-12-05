@@ -65,5 +65,20 @@ Installer akan:
   - Non-interaktif: `./uninstall.sh --restore` atau `./uninstall.sh --drop-data`.
 - Bila panel di-update, jalankan `reapply.sh` (versi didukung: 1.15.3).
 ## Lisensi
-Jika token lisensi belum dimasukkan, seluruh halaman dikunci dan diarahkan ke `/lisensi`.
-Masukkan token pada halaman tersebut untuk membuka panel. Nonaktifkan dengan `config/license.php` (`enabled=false`).
+Zero-config: pembeli **tidak perlu** mengatur env apa pun. Cukup pasang tema, lalu buka `/lisensi`
+dan tempel token lisensi dari penjual. Panel otomatis:
+- memakai license server bawaan `https://lisensi-server.vercel.app` (bisa dioverride via `LICENSE_SERVER_URL`),
+- memverifikasi tanda tangan offline memakai secret yang tertanam di `config/theme.php`,
+- mengikat token ke domain panel saat ini,
+- menegakkan tanggal kedaluwarsa (`exp`) dan menampilkan sisa hari,
+- memberi grace offline 7 hari bila server tidak terjangkau (aktivasi tetap diizinkan bila tanda tangan valid).
+
+Nonaktifkan seluruh gerbang lisensi dengan `config/license.php` (`enabled=false`).
+
+### License server (penjual)
+Server lisensi adalah proyek terpisah (`lisensi-server/`). Set env di host server:
+`LICENSE_SECRET` (sama dengan secret panel), `ADMIN_TOKEN`, `REQUIRE_DOMAIN=true`, lalu deploy.
+Buat token lewat UI `/admin` (domain + tanggal kedaluwarsa) atau `POST /api/license/create`.
+Token tanpa kedaluwarsa (`exp=0`) diperbolehkan.
+
+Cek status lisensi panel: `./status.sh`.

@@ -32,6 +32,35 @@
             <p style="font-size:12px">Domain terikat: <b class="mono">{{ $domain }}</b>@if($server) &middot; server lisensi aktif @endif</p>
         @endif
 
+        @if(!empty($status['has_key']))
+            @php
+                $badge = $status['valid'] ? 'var(--success)' : 'var(--danger)';
+                $badgeText = $status['valid'] ? 'Aktif' : 'Tidak valid';
+                if ($status['expired']) { $badgeText = 'Kedaluwarsa'; }
+            @endphp
+            <div style="display:flex;justify-content:space-between;font-size:13px;padding:10px 12px;margin:12px 0;background:var(--surface-2);border:1px solid var(--border);border-radius:8px">
+                <span style="color:var(--text-muted)">Status</span>
+                <b style="color:{{ $badge }}">{{ $badgeText }}</b>
+            </div>
+            @if($status['expires_at'])
+                <div style="display:flex;justify-content:space-between;font-size:13px;padding:0 12px 10px">
+                    <span style="color:var(--text-muted)">Kedaluwarsa</span>
+                    <span class="mono">{{ $status['expires_at_human'] }}</span>
+                </div>
+            @else
+                <div style="display:flex;justify-content:space-between;font-size:13px;padding:0 12px 10px">
+                    <span style="color:var(--text-muted)">Kedaluwarsa</span>
+                    <span class="mono">Tanpa batas</span>
+                </div>
+            @endif
+            @if($status['days_left'] !== null && $status['days_left'] >= 0)
+                <p style="font-size:12px;margin:0 0 12px;color:var(--text-muted)">Sisa masa berlaku: <b>{{ $status['days_left'] }}</b> hari</p>
+            @endif
+            @if($status['last_check'])
+                <p style="font-size:12px;margin:0 0 12px;color:var(--text-muted)">Pemeriksaan daring terakhir: {{ date('Y-m-d H:i', $status['last_check']) }}</p>
+            @endif
+        @endif
+
         @if(session('error'))
             <div class="alert err">{{ session('error') }}</div>
         @endif

@@ -63,3 +63,6 @@ Installer akan:
   - `[2] Drop data` — hapus seluruh tabel/data tema (panel tetap berjalan, tema hilang).
   - Non-interaktif: `./uninstall.sh --restore` atau `./uninstall.sh --drop-data`.
 - Bila panel di-update, jalankan `reapply.sh` (versi didukung: 1.15.3).
+## Lisensi
+Jika token lisensi belum dimasukkan, seluruh halaman dikunci dan diarahkan ke `/lisensi`.
+Masukkan token pada halaman tersebut untuk membuka panel. Nonaktifkan dengan `config/license.php` (`enabled=false`).

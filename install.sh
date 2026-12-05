@@ -14,7 +14,7 @@ REPO="${ATRIUM_REPO:-zerotzyid/atrium}"
 BRANCH="${ATRIUM_BRANCH:-main}"
 PANEL_DIR="${PANEL_DIR:-/var/www/pterodactyl}"
 RAW="https://raw.githubusercontent.com/${REPO}/${BRANCH}"
-ZIP_URL="${RAW}/installer/pterodactyl-atrium-theme.zip"
+ZIP_URL="${RAW}/installer/pterodactyl-atrium-theme.zip?v=$(date +%s)"
 
 command -v curl >/dev/null 2>&1 || { echo "[atrium][ERROR] curl required" >&2; exit 1; }
 command -v unzip >/dev/null 2>&1 || { echo "[atrium][ERROR] unzip required" >&2; exit 1; }

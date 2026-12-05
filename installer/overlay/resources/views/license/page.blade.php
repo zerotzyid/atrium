@@ -27,7 +27,10 @@
     <div class="card">
         <span class="lbl">Lisensi</span>
         <h1>Aktifkan panel</h1>
-        <p>Masukkan token lisensi untuk membuka panel. Token diperiksa secara lokal (offline).</p>
+        <p>Masukkan token lisensi untuk membuka panel. Token diperiksa lokal (tanda tangan) + daring bila server lisensi dikonfigurasi, dengan ikatan domain dan grace offline.</p>
+        @if($domain)
+            <p style="font-size:12px">Domain terikat: <b class="mono">{{ $domain }}</b>@if($server) &middot; server lisensi aktif @endif</p>
+        @endif
 
         @if(session('error'))
             <div class="alert err">{{ session('error') }}</div>

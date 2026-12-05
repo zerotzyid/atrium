@@ -24,6 +24,8 @@ class LicenseController extends Controller
         return view('license.page', [
             'reason' => $hasKey ? $result['reason'] : 'missing',
             'enabled' => (bool) config('license.enabled'),
+            'domain' => $svc->currentDomain(),
+            'server' => (bool) config('license.server'),
         ]);
     }
 
@@ -37,8 +39,9 @@ class LicenseController extends Controller
         ]);
 
         $key = trim((string) $data['key']);
+        $domain = (new LicenseService())->currentDomain();
 
-        // Test the candidate token without persisting it first.
+        // Test the candidate token without persisting it first (offline format/signature/domain).
         config(['license.key' => $key]);
         $result = (new LicenseService())->validate();
 
@@ -47,10 +50,35 @@ class LicenseController extends Controller
                 ->with('error', 'Token lisensi tidak valid (' . $result['reason'] . ').');
         }
 
+        // Online activation (hybrid). Reject only when the server explicitly says invalid.
+        $activation = (new LicenseService())->activate($key, $domain);
+        if (!$activation['valid'] && $activation['reason'] !== 'offline') {
+            return redirect()->route('license.page')
+                ->with('error', 'Aktivasi online gagal (' . $activation['reason'] . ').');
+        }
+
         DB::table('settings')->updateOrInsert(
             ['key' => 'settings::license:key'],
             ['value' => $key]
         );
+
+        // Audit perubahan lisensi (append ringkas).
+        try {
+            $audit = DB::table('settings')->where('key', 'license:audit')->value('value');
+            $rows = is_string($audit) && $audit !== '' ? (json_decode($audit, true) ?: []) : [];
+            $rows[] = [
+                'at' => now()->toIso8601String(),
+                'domain' => $domain,
+                'action' => 'activate',
+                'reason' => $activation['reason'],
+            ];
+            DB::table('settings')->updateOrInsert(
+                ['key' => 'license:audit'],
+                ['value' => json_encode(array_slice($rows, -50))]
+            );
+        } catch (\Throwable $e) {
+            // non-fatal
+        }
 
         // Keep the admin-facing license record in sync.
         try {

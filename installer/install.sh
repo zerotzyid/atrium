@@ -119,11 +119,11 @@ do_install() {
 
   if [ "$SKIP_BUILD" = "0" ] && [ "$HAVE_YARN" = "1" ]; then
     log "Installing frontend deps..."
-    (cd "$PANEL_DIR" && yarn install --frozen-lockfile || yarn install)
+    (cd "$PANEL_DIR" && yarn install --frozen-lockfile || yarn install) || warn "yarn install failed."
     log "Building frontend (production)..."
-    (cd "$PANEL_DIR" && yarn build:production)
+    (cd "$PANEL_DIR" && yarn build:production) || warn "Frontend build failed; using prebuilt assets from bundle."
   elif [ "$SKIP_BUILD" = "0" ]; then
-    warn "Skipping frontend build (yarn missing)."
+    warn "Skipping frontend build (yarn missing); using prebuilt assets from bundle."
   fi
 
   log "Clearing caches..."

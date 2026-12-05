@@ -190,3 +190,4 @@ database/migrations/2026_12_04_000001_create_licenses_table.php
 database/migrations/2026_12_04_000002_create_license_checks_table.php
 database/migrations/2026_12_04_000003_create_theme_settings_table.php
 database/migrations/2026_12_04_100000_alter_licenses_key_to_text.php
+public/assets

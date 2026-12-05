@@ -11,6 +11,7 @@ for arg in "$@"; do
     --install) MODE="install" ;;
     --reinstall) MODE="reinstall" ;;
     --uninstall) MODE="uninstall" ;;
+    --purge|--hapus-semua) MODE="purge" ;;
     --no-backup) NO_BACKUP=1 ;;
     --skip-build) SKIP_BUILD=1 ;;
     -h|--help)
@@ -139,18 +140,31 @@ do_uninstall() {
   exec "$(dirname "$0")/uninstall.sh"
 }
 
+do_purge_all() {
+  log "Hapus semua: kembalikan file original + hapus seluruh data tema + bersihkan setting lisensi."
+  "$(dirname "$0")/restore.sh" || warn "Restore file gagal (lanjut)."
+  "$(dirname "$0")/uninstall.sh" --drop-data --yes || warn "Drop data gagal (lanjut)."
+  (cd "$PANEL_DIR" && php artisan tinker --execute="
+    Illuminate\Support\Facades\DB::table('settings')->where('key', 'settings::license:key')->delete();
+  " >/dev/null 2>&1 || true)
+  (cd "$PANEL_DIR" && php artisan optimize:clear) || true
+  log "Hapus semua selesai. Panel kembali original. Jalankan menu [1] Install untuk memasang lagi."
+}
+
 if [ -z "$MODE" ]; then
   echo
   echo "==== Atrium Theme Installer ===="
   echo "  [1] Install  - pasang tema (backup + copy + migrate + build)"
   echo "  [2] Reinstall - pasang ulang tema"
   echo "  [3] Uninstall - kembalikan panel ke original (restore backup)"
+  echo "  [4] Hapus semua - original + hapus data tema + reset lisensi"
   echo "  [0] Keluar"
-  read -r -p "Pilih [1/2/3/0]: " choice
+  read -r -p "Pilih [1/2/3/4/0]: " choice
   case "$choice" in
     1) MODE="install" ;;
     2) MODE="reinstall" ;;
     3) MODE="uninstall" ;;
+    4) MODE="purge" ;;
     *) log "Dibatalkan."; exit 0 ;;
   esac
 fi
@@ -158,4 +172,5 @@ fi
 case "$MODE" in
   install|reinstall) do_install ;;
   uninstall) do_uninstall ;;
+  purge) do_purge_all ;;
 esac

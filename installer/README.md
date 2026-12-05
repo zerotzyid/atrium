@@ -35,11 +35,12 @@ chmod +x *.sh
 - `[1] Install` — pasang tema (backup + copy + migrate + build).
 - `[2] Reinstall` — pasang ulang tema.
 - `[3] Uninstall` — kembalikan panel ke original (restore backup terakhir).
+- `[4] Hapus semua` — original + hapus seluruh data tema + reset lisensi (untuk install bersih).
 - `[0] Keluar`.
 
 Non-interaktif:
 ```bash
-./install.sh --install      # atau --reinstall / --uninstall
+./install.sh --install      # atau --reinstall / --uninstall / --purge
 ./install.sh --install --no-backup --skip-build
 ```
 

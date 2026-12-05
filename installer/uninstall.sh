@@ -5,10 +5,13 @@ source "$(dirname "$0")/common.sh"
 MODE="${1:-}"
 
 drop_theme_data() {
+  local skip="${1:-}"
   warn "Drop theme data: menghapus tabel milik tema (billing/tickets/affiliate/license/theme/plugin/telegram/reseller)."
-  warn "Tindakan ini tidak dapat dibatalkan. Lanjut? (ketik YA)"
-  read -r -p "> " confirm
-  [ "$confirm" = "YA" ] || { log "Dibatalkan."; exit 0; }
+  if [ "$skip" != "--yes" ]; then
+    warn "Tindakan ini tidak dapat dibatalkan. Lanjut? (ketik YA)"
+    read -r -p "> " confirm
+    [ "$confirm" = "YA" ] || { log "Dibatalkan."; exit 0; }
+  fi
 
   (cd "$PANEL_DIR" && php artisan tinker --execute="
     Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=0');
@@ -48,7 +51,7 @@ fi
 
 case "$MODE" in
   restore|--restore) restore_original ;;
-  drop|--drop-data) drop_theme_data ;;
+  drop|--drop-data) drop_theme_data "${2:-}" ;;
   *) fail "Pilihan tidak valid: $MODE" ;;
 esac
 

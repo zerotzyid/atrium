@@ -1,0 +1,46 @@
+/* Design tokens for the Pterodactyl Theme. Generated/overridden via admin.
+   Values mirror config/theme.php and are injected per-request by
+   Pterodactyl\Services\Theme\ThemeTokenService (theme-tokens style tag). */
+:root, [data-theme="dark"] {
+    --bg: #09090b;
+    --surface: #101013;
+    --surface-2: #17171b;
+    --border: #26262c;
+    --text: #f4f4f5;
+    --text-muted: #8b8b96;
+    --accent: #f4f4f5;
+    --accent-contrast: #09090b;
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --danger: #f87171;
+    --grid: rgba(255,255,255,.035);
+    --radius: 8px;
+    --radius-card: 12px;
+    --font-sans: Inter, system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+[data-theme="light"] {
+    --bg: #f6f6f7;
+    --surface: #ffffff;
+    --surface-2: #f0f0f2;
+    --border: #e2e2e6;
+    --text: #111114;
+    --text-muted: #6b6b76;
+    --accent: #111114;
+    --accent-contrast: #ffffff;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --grid: rgba(0,0,0,.04);
+    --radius: 8px;
+    --radius-card: 12px;
+    --font-sans: Inter, system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+}

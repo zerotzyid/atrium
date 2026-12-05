@@ -1,0 +1,9 @@
+{
+    "id": "oauth-discord",
+    "name": "OAuth Discord",
+    "version": "1.0.0",
+    "description": "Contoh plugin .zx: login/registrasi via Discord OAuth 2.0.",
+    "entry": "plugin.php",
+    "min_panel": "1.11.0",
+    "min_theme": "1.0.0"
+}

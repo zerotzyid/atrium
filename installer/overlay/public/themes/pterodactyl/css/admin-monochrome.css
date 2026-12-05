@@ -1,0 +1,194 @@
+/* Monochrome dark override for AdminLTE-based admin panel. */
+:root, [data-theme="dark"] {
+    --admin-bg: var(--bg, #0b0d10);
+    --admin-surface: var(--surface, #14171c);
+    --admin-surface-2: var(--surface-2, #1c2027);
+    --admin-border: var(--border, #2a2f37);
+    --admin-text: var(--text, #e6e8eb);
+    --admin-text-muted: var(--text-muted, #9aa3ad);
+    --admin-accent: var(--accent, #ffffff);
+}
+
+body.hold-transition {
+    background: var(--bg, #0b0d10);
+    color: var(--text, #e6e8eb);
+    font-family: var(--font-sans, system-ui, sans-serif);
+}
+
+.skin-blue .main-header .navbar,
+.skin-blue .main-header .logo {
+    background-color: var(--surface, #14171c);
+    border-bottom: 1px solid var(--border, #2a2f37);
+}
+
+.skin-blue .main-header .logo:hover {
+    background-color: var(--surface-2, #1c2027);
+}
+
+.skin-blue .main-sidebar,
+.skin-blue .left-side {
+    background-color: var(--surface, #14171c);
+    border-right: 1px solid var(--border, #2a2f37);
+}
+
+.skin-blue .sidebar-menu > li.header {
+    background: transparent;
+    color: var(--text-muted, #9aa3ad);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.skin-blue .sidebar-menu > li > a {
+    color: var(--text, #e6e8eb);
+    border-left: 3px solid transparent;
+}
+
+.skin-blue .sidebar-menu > li:hover > a,
+.skin-blue .sidebar-menu > li.active > a {
+    background-color: var(--surface-2, #1c2027);
+    color: var(--accent, #ffffff);
+    border-left-color: var(--accent, #ffffff);
+}
+
+.content-wrapper,
+.main-footer {
+    background-color: var(--bg, #0b0d10);
+    color: var(--text, #e6e8eb);
+    border-top: 1px solid var(--border, #2a2f37);
+}
+
+.box {
+    background: var(--surface, #14171c);
+    border: 1px solid var(--border, #2a2f37);
+    border-radius: var(--radius, 8px);
+    color: var(--text, #e6e8eb);
+}
+
+.box-header {
+    border-bottom: 1px solid var(--border, #2a2f37);
+}
+
+.box .box-title {
+    color: var(--text, #e6e8eb);
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) {
+    background-color: var(--surface-2, #1c2027);
+}
+
+.table > thead > tr > th,
+.table > tbody > tr > td {
+    border-top: 1px solid var(--border, #2a2f37);
+    color: var(--text, #e6e8eb);
+}
+
+.form-control {
+    background: var(--surface-2, #1c2027);
+    border: 1px solid var(--border, #2a2f37);
+    color: var(--text, #e6e8eb);
+    border-radius: var(--radius, 8px);
+}
+
+.form-control:focus {
+    border-color: var(--accent, #ffffff);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
+}
+
+.btn-primary {
+    background: var(--accent, #ffffff);
+    border-color: var(--accent, #ffffff);
+    color: #0b0d10;
+}
+
+.btn-primary:hover {
+    background: var(--text-muted, #9aa3ad);
+    border-color: var(--text-muted, #9aa3ad);
+    color: #0b0d10;
+}
+
+.btn-default {
+    background: var(--surface-2, #1c2027);
+    border-color: var(--border, #2a2f37);
+    color: var(--text, #e6e8eb);
+}
+
+.alert {
+    border-radius: var(--radius, 8px);
+    border: 1px solid var(--border, #2a2f37);
+}
+
+a {
+    color: var(--accent, #ffffff);
+}
+
+.text-muted {
+    color: var(--text-muted, #9aa3ad) !important;
+}
+
+/* Light mode overrides */
+[data-theme="light"] body.hold-transition {
+    background: var(--bg, #f7f8fa);
+    color: var(--text, #1a1d21);
+}
+
+[data-theme="light"] .skin-blue .main-header .navbar,
+[data-theme="light"] .skin-blue .main-header .logo {
+    background-color: var(--surface, #ffffff);
+}
+
+[data-theme="light"] .skin-blue .main-sidebar {
+    background-color: var(--surface, #ffffff);
+}
+
+[data-theme="light"] .content-wrapper,
+[data-theme="light"] .main-footer {
+    background-color: var(--bg, #f7f8fa);
+}
+
+[data-theme="light"] .box {
+    background: var(--surface, #ffffff);
+}
+
+[data-theme="light"] .btn-primary {
+    background: var(--accent, #000000);
+    border-color: var(--accent, #000000);
+    color: #ffffff;
+}
+
+/* Mode toggle button */
+.theme-mode-toggle {
+    background: transparent;
+    border: 1px solid var(--border, #2a2f37);
+    color: var(--text, #e6e8eb);
+    border-radius: var(--radius, 8px);
+    padding: 4px 10px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    margin-right: 8px;
+}
+
+.theme-mode-toggle:hover {
+    background: var(--surface-2, #1c2027);
+}
+/* Neutralize colored box variants so all cards stay minimal monochrome. */
+.box-primary,
+.box-success,
+.box-info,
+.box-warning,
+.box-danger {
+    border-top: 1px solid var(--border, #2a2f37) !important;
+}
+
+.box-primary > .box-header,
+.box-success > .box-header,
+.box-info > .box-header,
+.box-warning > .box-header,
+.box-danger > .box-header {
+    color: var(--text, #e6e8eb);
+    background: transparent;
+}
+
+.box-header.with-border {
+    padding: 10px 15px;
+}

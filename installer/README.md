@@ -1,0 +1,50 @@
+# Atrium Theme Installer
+
+Paket tema Atrium untuk Pterodactyl 1.15.3 (billing IDR/Pixpayz, tiket, affiliate,
+lisensi, auto-order, tier/plan, plugin `.zx`, OAuth contoh, halaman Credits).
+
+## Isi paket
+- `install.sh`      : pasang tema (backup -> copy overlay -> migrate -> build -> clear cache)
+- `reapply.sh`      : pasang ulang setelah update panel
+- `restore.sh`      : pulihkan dari backup terakhir
+- `uninstall.sh`    : uninstall (restore backup)
+- `status.sh`       : info versi panel & jumlah backup
+- `overlay/`        : seluruh file tema yang menimpa panel
+- `overlay-manifest.txt` : daftar file overlay
+
+## Prasyarat (VPS baru)
+- Pterodactyl 1.15.3 sudah terpasang dan berjalan (`php artisan` OK).
+- PHP 8.2/8.3, MySQL/MariaDB, web server (Nginx/Apache) + Wings.
+- Node.js >= 22 dan `yarn` (opsional; tanpa yarn UI tidak di-build).
+- `zip`/`tar` (hanya untuk build ulang paket).
+
+## Pasang
+```bash
+# 1. Salin & ekstrak paket ke panel
+cd /var/www/pterodactyl
+cp /path/ke/pterodactyl-atrium-theme.zip ./installer/
+unzip -o installer/pterodactyl-atrium-theme.zip -d installer/
+
+# 2. Jalankan installer
+cd installer
+chmod +x *.sh
+./install.sh
+```
+
+Installer akan:
+1. Backup file tema yang akan ditimpa ke `storage/backups/theme-installer/backup-<ts>/`.
+2. Menyalin `overlay/` ke panel.
+3. `php artisan migrate --force` (migrasi billing/tier/plugin/telegram/reseller).
+4. `yarn install` + `yarn build:production` (bila yarn tersedia).
+5. `php artisan view:clear && config:clear && route:clear`.
+
+## Setelah pasang
+- Admin > Plugin: aktifkan plugin OAuth (Google/GitHub/Discord) bila dipakai.
+- Set env OAuth bila perlu: `OAUTH_GOOGLE_CLIENT_ID/SECRET`, dst.
+- Admin > Billing > Tier: kelola tier & plan (seed awal Basic/Pro/Business otomatis).
+- Admin > Theme & License: atur lisensi bila dipakai.
+
+## Catatan
+- Installer menimpa file panel; backup otomatis dibuat.
+- `uninstall.sh` mengembalikan backup terakhir.
+- Bila panel di-update, jalankan `reapply.sh` (versi didukung: 1.15.3).

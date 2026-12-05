@@ -1,0 +1,39 @@
+/* Atrium admin shell — custom layout on top of AdminLTE content styles. */
+.atrium-shell{display:flex;min-height:100vh;background:var(--bg,#09090b);color:var(--text,#f4f4f5);font-family:var(--font-sans,Inter,system-ui,sans-serif)}
+.atrium-side{width:236px;flex:none;border-right:1px solid var(--border,#26262c);background:var(--surface,#101013);padding:16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.atrium-logo{display:flex;align-items:center;gap:10px;font-weight:700;padding:0 4px 14px;color:var(--text,#f4f4f5);text-decoration:none}
+.atrium-logo i{width:28px;height:28px;border-radius:8px;background:var(--accent,#f4f4f5);display:grid;place-items:center;flex:none}
+.atrium-logo i svg{width:16px;height:16px;stroke:var(--accent-contrast,#09090b)}
+.atrium-logo .chip{margin-left:2px}
+.atrium-lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted,#8b8b96);padding:10px 8px 4px}
+.atrium-nav{display:flex;flex-direction:column;gap:2px}
+.atrium-nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--text-muted,#8b8b96);text-decoration:none;border:1px solid transparent;font-size:14px;min-height:38px}
+.atrium-nav a:hover{color:var(--text,#f4f4f5);background:var(--surface-2,#17171b)}
+.atrium-nav a.on{color:var(--text,#f4f4f5);background:var(--surface-2,#17171b);border-color:var(--border,#26262c)}
+.atrium-nav a svg{width:18px;height:18px;stroke:currentColor;flex:none}
+.atrium-license{margin-top:auto;border:1px solid var(--border,#26262c);border-radius:12px;background:var(--surface,#101013);padding:12px}
+.atrium-license .dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:6px}
+.atrium-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.atrium-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 28px;border-bottom:1px solid var(--border,#26262c);background:color-mix(in srgb,var(--bg,#09090b) 88%,transparent);backdrop-filter:blur(10px)}
+.atrium-top .sp{flex:1}
+.atrium-top .chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:2px 9px;border:1px solid var(--border,#26262c);border-radius:999px;color:var(--text-muted,#8b8b96);background:var(--surface-2,#17171b);white-space:nowrap;text-decoration:none}
+.atrium-top .user{display:flex;align-items:center;gap:8px;color:var(--text-muted,#8b8b96);text-decoration:none;font-size:13px}
+.atrium-top .user img{width:26px;height:26px;border-radius:50%}
+.atrium-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:8px;border:1px solid var(--border,#26262c);background:var(--surface-2,#17171b);color:var(--text,#f4f4f5);cursor:pointer}
+.atrium-icon-btn:hover{border-color:var(--text-muted,#8b8b96)}
+.atrium-page{max-width:1100px;width:100%;margin:0 auto;padding:24px 28px 90px}
+.atrium-page h1{font-size:24px;letter-spacing:-.02em;margin:8px 0 4px;color:var(--text,#f4f4f5)}
+.atrium-page h1 small{display:block;font-size:13px;font-weight:400;color:var(--text-muted,#8b8b96);letter-spacing:0}
+.atrium-page .content-header{margin-bottom:16px}
+.atrium-page .box{border-radius:12px}
+.atrium-scrim{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55)}
+#atriumMenu{display:none}
+@media(max-width:900px){
+  .atrium-side{position:fixed;left:0;top:0;z-index:30;height:100%;width:260px;transform:translateX(-100%);transition:transform .2s;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+  .atrium-side.open{transform:none}
+  .atrium-scrim.show{display:block}
+  #atriumMenu{display:inline-flex}
+  .atrium-page{padding:18px 16px 40px}
+  .atrium-top{padding:10px 16px}
+}
+@media(prefers-reduced-motion:reduce){.atrium-side{transition:none!important}}
